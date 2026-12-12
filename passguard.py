@@ -66,7 +66,7 @@ def get_tips(password):
 
     return tips
 
-Password = getpass.getpass("Enter a sample Password: ")
+Password = getpass.getpass("Enter Your Password: ")
 
 score = calculate_score(Password)
 strength = get_strength(score)
