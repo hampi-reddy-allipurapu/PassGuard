@@ -1,36 +1,42 @@
-# PassGuard - Password Strength Checker
+# PassGuard – Password Security Analysis Tool
 
-## About
-PassGuard is a beginner-friendly Python command-line tool
-that checks password strength and provides suggestions
-to improve password security.
+PassGuard is a Python-based tool that evaluates password strength and identifies common security weaknesses.
 
 ## Features
-- Checks password length
-- Detects lowercase and uppercase letters
-- Detects digits and special characters
-- Calculates a password strength score
-- Displays improvement suggestions
-- Hides password input using Python getpass
+- Password length and character diversity checks.
+- Entropy estimation.
+- Common-password detection.
+- Keyboard sequence, repeated-character and year-pattern detection.
+- Password strength scoring with risk penalties.
+- Theoretical guessing-time estimation.
+- Security recommendations.
+- Automated testing using pytest.
 
 ## Technologies
 - Python
-- getpass
-- Ubuntu Linux
+- Regular Expressions
+- pytest
 
-## How to Run
-1. Clone this repository.
-2. Activate the virtual environment.
-3. Run:
+## Usage
 
-   python3 passguard.py
+```bash
+python3 passguard.py
+```
 
-## Ethical and Legal Note
-Only test systems or accounts that you own or have
-explicit permission to test. This project runs locally
-and does not scan or attack external systems.
+## Run Tests
+
+```bash
+pytest -v
+```
+
+**Test Results:** 18 tests passed.
 
 ## Disclaimer
-This is an educational password-strength checker.
-Its score is a basic rule-based estimate, not a guarantee
-of password security.
+
+Guessing-time estimates are theoretical and depend on the assumed guessing rate. They do not guarantee real-world password security.
+
+## Author
+
+Hampi Reddy Allipurapu
+
+GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard

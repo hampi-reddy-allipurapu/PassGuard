@@ -1,4 +1,9 @@
+
 import getpass
+import math
+import re
+from pathlib import Path
+
 
 def check_length(pw):
     if len(pw) < 8:
@@ -9,23 +14,133 @@ def check_length(pw):
         return 2
 
 
-
 def check_lowercase(pw):
-    if any(char.islower() for char in pw):
-        return 1
+    for char in pw:
+        if char.islower():
+            return 1
     return 0
+
+
 def check_uppercase(pw):
-    if any(char.isupper() for char in pw):
-        return 1
+    for char in pw:
+        if char.isupper():
+            return 1
     return 0
+
+
 def check_digits(pw):
-    if any(char.isdigit() for char in pw):
-        return 1
+    for char in pw:
+        if char.isdigit():
+            return 1
     return 0
+
+
 def check_symbols(pw):
-    if any(not char.isalnum() for char in pw):
-        return 1
+    for char in pw:
+        if not char.isalnum():
+            return 1
     return 0
+
+
+def calculate_entropy(pw):
+    pool_size = 0
+
+    if check_lowercase(pw):
+        pool_size += 26
+
+    if check_uppercase(pw):
+        pool_size += 26
+
+    if check_digits(pw):
+        pool_size += 10
+
+    if check_symbols(pw):
+        pool_size += 32
+
+    if pool_size == 0:
+        return 0
+
+    entropy = len(pw) * math.log2(pool_size)
+
+    return round(entropy, 2)
+
+
+def check_common_password(pw):
+    common_file = Path(__file__).resolve().parent / "common.txt"
+
+    try:
+        with open(common_file, "r", encoding="utf-8") as file:
+            common_words = file.readlines()
+
+    except FileNotFoundError:
+        return 0
+
+    pw = pw.lower()
+
+    for word in common_words:
+        word = word.strip().lower()
+
+        if word and word in pw:
+            return 1
+
+    return 0
+
+
+def check_keyboard(pw):
+    patterns = [
+        "qwerty",
+        "asdf",
+        "zxcv",
+        "123",
+        "321",
+        "abcd",
+        "dcba",
+        "abcdef",
+        "789",
+        "098"
+    ]
+
+    pw = pw.lower()
+
+    for pattern in patterns:
+        if pattern in pw:
+            return 1
+
+    return 0
+
+
+def check_repeated(pw):
+    for i in range(len(pw) - 2):
+        if pw[i] == pw[i + 1] and pw[i] == pw[i + 2]:
+            return 1
+
+    return 0
+
+
+def check_year(pw):
+    if re.search(r"(19|20)\d{2}", pw):
+        return 1
+
+    return 0
+
+
+def detect_patterns(pw):
+    detected = []
+
+    if check_common_password(pw):
+        detected.append("Common password or word")
+
+    if check_keyboard(pw):
+        detected.append("Keyboard or number sequence")
+
+    if check_repeated(pw):
+        detected.append("Repeated characters")
+
+    if check_year(pw):
+        detected.append("Year pattern")
+
+    return detected
+
 
 def calculate_score(pw):
     score = 0
@@ -38,6 +153,17 @@ def calculate_score(pw):
 
     return score
 
+
+def calculate_final_score(pw):
+    score = calculate_score(pw)
+    patterns = detect_patterns(pw)
+
+    for pattern in patterns:
+        score -= 2
+
+    return max(score, 0)
+
+
 def get_strength(score):
     if score <= 3:
         return "Weak"
@@ -46,39 +172,159 @@ def get_strength(score):
     else:
         return "Strong"
 
+
 def get_tips(pw):
     tips = []
 
     if check_length(pw) == 0:
-        tips.append("Use at least 8 characters.")
+        tips.append("Increase password length to at least 8 characters.")
 
     if check_lowercase(pw) == 0:
-        tips.append("Add a lowercase letter.")
+        tips.append("Add lowercase letters.")
 
     if check_uppercase(pw) == 0:
-        tips.append("Add an uppercase letter.")
+        tips.append("Add uppercase letters.")
 
     if check_digits(pw) == 0:
-        tips.append("Add at least one digit.")
+        tips.append("Add numbers.")
 
     if check_symbols(pw) == 0:
-        tips.append("Add at least one symbol.")
+        tips.append("Add special characters.")
+
+    if check_common_password(pw):
+        tips.append("Avoid common passwords and dictionary words.")
+
+    if check_keyboard(pw):
+        tips.append("Avoid keyboard and number sequences.")
+
+    if check_repeated(pw):
+        tips.append("Avoid repeating characters.")
+
+    if check_year(pw):
+        tips.append("Avoid using years in your password.")
 
     return tips
 
-password = getpass.getpass("Enter a sample password: ")
 
-score = calculate_score(password)
-strength = get_strength(score)
+def estimate_crack_time(entropy, guesses_per_second):
+    if guesses_per_second <= 0:
+        raise ValueError("Guessing speed must be greater than zero.")
 
-print("\nPassword Strength:", strength)
-print("Score:", score, "/ 5")
+    if entropy <= 0:
+        return "Less than 1 second"
 
-tips = get_tips(password)
+    if entropy > 1000:
+        return "Extremely large theoretical time"
 
-if tips:
-    print("\nSuggestions:")
-    for tip in tips:
-        print("-", tip)
-else:
-    print("Great! All basic rules are satisfied.")
+    total_combinations = 2 ** entropy
+    average_guesses = total_combinations / 2
+
+    seconds = average_guesses / guesses_per_second
+
+    if seconds < 60:
+        return f"{seconds:.2f} seconds"
+
+    elif seconds < 3600:
+        return f"{seconds / 60:.2f} minutes"
+
+    elif seconds < 86400:
+        return f"{seconds / 3600:.2f} hours"
+
+    elif seconds < 31536000:
+        return f"{seconds / 86400:.2f} days"
+
+    else:
+        years = seconds / 31536000
+        return f"{years:.2f} years"
+
+
+def main():
+    width = 58
+
+    print("\n" + "=" * width)
+    print("PASSGUARD".center(width))
+    print("PASSWORD SECURITY ANALYSIS".center(width))
+    print("=" * width)
+
+    password = getpass.getpass("\nEnter your password: ")
+
+    if not password:
+        print("\nNo password entered. Analysis cancelled.")
+        return
+
+    original_score = calculate_score(password)
+    final_score = calculate_final_score(password)
+    entropy = calculate_entropy(password)
+    strength = get_strength(final_score)
+    patterns = detect_patterns(password)
+    tips = get_tips(password)
+
+    guess_rate = 1_000_000
+    guess_time = estimate_crack_time(entropy, guess_rate)
+
+    print("\n" + "-" * width)
+    print("OVERALL ASSESSMENT")
+    print("-" * width)
+
+    print(f"{'Security rating':<25}: {strength.upper()}")
+    print(f"{'Security score':<25}: {final_score}/6")
+
+    score_bar = "#" * final_score + "-" * (6 - final_score)
+    print(f"{'Score indicator':<25}: [{score_bar}]")
+
+    print("\n" + "-" * width)
+    print("ANALYSIS DETAILS")
+    print("-" * width)
+
+    print(f"{'Password length':<25}: {len(password)} characters")
+    print(f"{'Original score':<25}: {original_score}/6")
+    print(f"{'Final score':<25}: {final_score}/6")
+    print(f"{'Entropy estimate':<25}: {entropy} bits")
+
+    print("\n" + "-" * width)
+    print("RISK INDICATORS")
+    print("-" * width)
+
+    if patterns:
+        for pattern in patterns:
+            print(f"[!] {pattern}")
+    else:
+        print("No common patterns detected.")
+
+    if not (Path(__file__).resolve().parent / "common.txt").exists():
+        print("[!] common.txt is missing. Common-password checking was skipped.")
+
+    print("\n" + "-" * width)
+    print("RECOMMENDATIONS")
+    print("-" * width)
+
+    if tips:
+        for tip in tips:
+            print(f"- {tip}")
+    else:
+        print("No improvements suggested by the current checks.")
+
+    print("\n" + "-" * width)
+    print("GUESSING TIME ESTIMATE")
+    print("-" * width)
+
+    print(f"Theoretical estimate: {guess_time}")
+    print(f"Assumed guessing rate: {guess_rate:,} guesses per second")
+
+    if patterns:
+        print("\nWARNING:")
+        print("Predictable patterns were detected.")
+        print("Actual guessing time may be significantly shorter.")
+    else:
+        print("\nNo known patterns detected by current checks.")
+
+    print("This is a theoretical estimate, not a guarantee.")
+
+    print("\n" + "=" * width)
+    print("PASSGUARD | PASSWORD SECURITY TOOL".center(width))
+    print("Analysis completed successfully.".center(width))
+    print("=" * width)
+
+
+if __name__ == "__main__":
+    main()
