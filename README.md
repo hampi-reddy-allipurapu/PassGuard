@@ -40,3 +40,7 @@ Guessing-time estimates are theoretical and depend on the assumed guessing rate.
 Hampi Reddy Allipurapu
 
 GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
+
+**Note:** If the demo video above doesn't play or open, you can watch the same demonstration here:
+
+https://youtu.be/YuUFg2lWPeo
