@@ -41,6 +41,12 @@ Hampi Reddy Allipurapu
 
 GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
 
-**Note:** If the demo video above doesn't play or open, you can watch the same demonstration here:
+**Note**: If the demo video above doesn't play or open, you can watch the same demonstration here:
 
-https://youtu.be/YuUFg2lWPeo
+### Demonstration Video
+[Watch PassGuard Demo](https://youtu.be/YuUFg2lWPeo)
+
+### LinkedIn Updates
+[Original Internship Post](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_skillme-cybersecurityinternship-cybersecurity-ugcPost-7538637060685991937-GBja/)
+
+[PassGuard Week 2 Update-screenshots](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_passguard-week-2-update-skillme-cybersecurity-ugcPost-7538653295909924864-NkXs/)
