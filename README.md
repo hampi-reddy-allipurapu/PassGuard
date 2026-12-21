@@ -21,6 +21,9 @@ PassGuard is a Python-based password security analysis tool that evaluates passw
 - Compares the returned hash suffixes locally.
 - Handles network errors and request timeouts gracefully.
 
+- Caches validated HIBP prefix responses locally to reduce repeated API requests.
+- Uses an in-memory cache keyed by the five-character hash prefix; no passwords or complete hashes are cached.
+
 **Privacy note:** The original password and complete hash are never sent to the HIBP API. SHA-1 is used only for the HIBP range-query protocol, not for password storage.
 
 ## Technologies
@@ -59,9 +62,9 @@ python3 passguard.py
 pytest -v
 ```
 
-**Test Results:** 22 tests passed.
+**Test Results:** 25 tests passed.
 
-Tests include password analysis, breach detection, mocked API responses, timeout handling, and network-error handling.
+Tests include password analysis, breach detection, mocked API responses, timeout handling, network-error handling, cache reuse, separate prefix caching, and invalid-response handling.
 
 ## Disclaimer
 

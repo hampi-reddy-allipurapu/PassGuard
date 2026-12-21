@@ -2,6 +2,15 @@ import pytest
 import passguard
 import hashlib
 
+@pytest.fixture(autouse=True)
+def clear_hibp_cache():
+    passguard.HIBP_CACHE.clear()
+    yield
+    passguard.HIBP_CACHE.clear()
+
+
+
+
 def test_short_password():
     assert passguard.check_length("abc123") == 0
 
@@ -161,3 +170,86 @@ def test_breach_network_error(monkeypatch):
     result = passguard.check_breach("password")
 
     assert result["status"] == "error"
+def test_breach_cache_hit(monkeypatch):
+    password = "cache-test-password"
+
+    full_hash = hashlib.sha1(password.encode()).hexdigest().upper()
+    prefix = full_hash[:5]
+    suffix = full_hash[5:]
+
+    calls = []
+
+    class FakeResponse:
+        text = f"{suffix}:7"
+
+        def raise_for_status(self):
+            pass
+
+    def fake_get(url, headers, timeout):
+        calls.append(url)
+        return FakeResponse()
+
+    monkeypatch.setattr(passguard.requests, "get", fake_get)
+
+    first = passguard.check_breach(password)
+    second = passguard.check_breach(password)
+
+    assert first == {"status": "breached", "count": 7}
+    assert second == {"status": "breached", "count": 7}
+    assert len(calls) == 1
+    assert prefix in passguard.HIBP_CACHE
+def test_different_prefixes_make_separate_requests(monkeypatch):
+    passwords = ["cache-prefix-one", "cache-prefix-two"]
+
+    prefix_one = hashlib.sha1(passwords[0].encode()).hexdigest().upper()[:5]
+    prefix_two = hashlib.sha1(passwords[1].encode()).hexdigest().upper()[:5]
+
+    assert prefix_one != prefix_two
+
+    calls = []
+
+    class FakeResponse:
+        text = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA:1"
+
+        def raise_for_status(self):
+            pass
+
+    def fake_get(url, headers, timeout):
+        calls.append(url)
+        return FakeResponse()
+
+    monkeypatch.setattr(passguard.requests, "get", fake_get)
+
+    passguard.check_breach(passwords[0])
+    passguard.check_breach(passwords[1])
+
+    assert len(calls) == 2
+    assert prefix_one in passguard.HIBP_CACHE
+    assert prefix_two in passguard.HIBP_CACHE
+def test_invalid_breach_response_not_cached(monkeypatch):
+    password = "invalid-cache-test"
+
+    full_hash = hashlib.sha1(password.encode()).hexdigest().upper()
+    prefix = full_hash[:5]
+
+    calls = []
+
+    class FakeResponse:
+        text = "INVALID:DATA"
+
+        def raise_for_status(self):
+            pass
+
+    def fake_get(url, headers, timeout):
+        calls.append(url)
+        return FakeResponse()
+
+    monkeypatch.setattr(passguard.requests, "get", fake_get)
+
+    first = passguard.check_breach(password)
+    second = passguard.check_breach(password)
+
+    assert first["status"] == "error"
+    assert second["status"] == "error"
+    assert len(calls) == 2
+    assert prefix not in passguard.HIBP_CACHE

@@ -5,6 +5,7 @@ import hashlib
 import requests
 from pathlib import Path
 
+HIBP_CACHE = {}
 
 def check_length(pw):
     if len(pw) < 8:
@@ -243,46 +244,85 @@ def check_breach(pw, timeout=5):
 
     prefix = sha1_hash[:5]
     suffix = sha1_hash[5:]
-    url = f"https://api.pwnedpasswords.com/range/{prefix}"
 
-    headers = {
-        "Add-Padding": "true"
-    }
 
-    try:
-        response = requests.get(
-            url,
-            headers=headers,
-            timeout=timeout
-        )
+    if prefix in HIBP_CACHE:
+        response_text = HIBP_CACHE[prefix]
 
-        response.raise_for_status()
+    else:
+        url = f"https://api.pwnedpasswords.com/range/{prefix}"
 
-    except requests.exceptions.Timeout:
-        return {"status": "error", "message": "Request timed out."}
-
-    except requests.exceptions.RequestException:
-        return {"status": "error", "message": "Unable to connect to breach database."}
-    try:
-        for line in response.text.splitlines():
-            returned_suffix, count = line.strip().split(":")
-
-            if returned_suffix == suffix and int(count) > 0:
-                return {
-                    "status": "breached",
-                    "count": int(count)
-                }
-
-        return {
-            "status": "not_found",
-            "count": 0
+        headers = {
+            "Add-Padding": "true"
         }
+
+        try:
+            response = requests.get(
+                url,
+                headers=headers,
+                timeout=timeout
+            )
+
+            response.raise_for_status()
+            response_text = response.text
+
+        except requests.exceptions.Timeout:
+            return {"status": "error", "message": "Request timed out."}
+
+        except requests.exceptions.RequestException:
+            return {
+                "status": "error",
+                "message": "Unable to connect to breach database."
+            }
+
+
+    try:
+        entries = []
+
+        if not response_text.strip():
+            raise ValueError("Empty response")
+
+        for line in response_text.splitlines():
+            returned_suffix, count_text = line.strip().split(":")
+
+            if len(returned_suffix) != 35:
+                raise ValueError("Invalid hash suffix")
+
+            if any(char not in "0123456789ABCDEF" for char in returned_suffix):
+                raise ValueError("Invalid hash suffix")
+
+            count = int(count_text)
+
+            if count < 0:
+                raise ValueError("Invalid count")
+
+            entries.append((returned_suffix, count))
+
+        if not entries:
+            raise ValueError("Empty response")
 
     except (ValueError, TypeError):
         return {
             "status": "error",
             "message": "Invalid response from breach database."
         }
+
+
+    if prefix not in HIBP_CACHE:
+        HIBP_CACHE[prefix] = response_text
+
+
+    for returned_suffix, count in entries:
+        if returned_suffix == suffix and count > 0:
+            return {
+                "status": "breached",
+                "count": count
+            }
+
+    return {
+        "status": "not_found",
+        "count": 0
+    }
 
 def main():
     width = 58
