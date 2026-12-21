@@ -20,11 +20,16 @@ PassGuard is a Python-based password security analysis tool that evaluates passw
 - Sends only the first five characters of the hash to the HIBP API.
 - Compares the returned hash suffixes locally.
 - Handles network errors and request timeouts gracefully.
-
-- Caches validated HIBP prefix responses locally to reduce repeated API requests.
-- Uses an in-memory cache keyed by the five-character hash prefix; no passwords or complete hashes are cached.
+- Caches validated HIBP prefix responses locally using SQLite to reduce repeated API requests.
+- Uses the five-character hash prefix as the cache key; passwords and complete hashes are not stored in the cache.
 
 **Privacy note:** The original password and complete hash are never sent to the HIBP API. SHA-1 is used only for the HIBP range-query protocol, not for password storage.
+
+### Interactive Session Mode
+- Analyze multiple passwords in one session without restarting the program.
+- Secure password input using `getpass`.
+- Type `exit` to quit the session.
+- Handles empty password input gracefully.
 
 ## Technologies
 
@@ -32,6 +37,7 @@ PassGuard is a Python-based password security analysis tool that evaluates passw
 - Regular Expressions
 - Requests
 - hashlib
+- SQLite
 - Have I Been Pwned API
 - pytest
 
@@ -52,9 +58,13 @@ pip install -r requirements.txt
 
 ## Usage
 
+Run PassGuard:
+
 ```bash
 python3 passguard.py
 ```
+
+Enter a password when prompted. After each analysis, you can enter another password or type `exit` to quit.
 
 ## Run Tests
 
@@ -62,9 +72,15 @@ python3 passguard.py
 pytest -v
 ```
 
-**Test Results:** 25 tests passed.
+**Test Results: 28 tests passed.**
 
-Tests include password analysis, breach detection, mocked API responses, timeout handling, network-error handling, cache reuse, separate prefix caching, and invalid-response handling.
+Tests include:
+- Password analysis and strength evaluation.
+- Breach detection with mocked API responses.
+- Timeout and network-error handling.
+- Cache reuse and separate prefix caching.
+- Invalid API response handling.
+- Interactive session exit, multiple-password analysis, and empty input handling.
 
 ## Disclaimer
 
@@ -73,18 +89,19 @@ Password strength and guessing-time estimates are theoretical and depend on assu
 ## Author
 
 Hampi Reddy Allipurapu
+
 GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
 
-**Note**: If the demo video above doesn't play or open, you can watch the same demonstration here:
+## Demonstration Videos
 
-### Demonstration Video
 [Watch PassGuard Demo](https://youtu.be/YuUFg2lWPeo)
-
-### LinkedIn Updates
-[Original Internship Post](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_skillme-cybersecurityinternship-cybersecurity-ugcPost-7538637060685991937-GBja/)
-
-[PassGuard Week 2 Update-screenshots](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_passguard-week-2-update-skillme-cybersecurity-ugcPost-7538653295909924864-NkXs/)
 
 ### Week 3 Demonstration – Password Breach Detection
 
 [Watch PassGuard Week 3 Demo](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
+
+## LinkedIn Updates
+
+[Original Internship Post](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_skillme-cybersecurityinternship-cybersecurity-ugcPost-7538637060685991937-GBja/)
+
+[PassGuard Week 2 Update – Screenshots](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_passguard-week-2-update-skillme-cybersecurity-ugcPost-7538653295909924864-NkXs/)

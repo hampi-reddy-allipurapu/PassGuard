@@ -382,19 +382,14 @@ def check_breach(pw, timeout=5):
         "cache": cache_status
     }
 
-def main():
+def analyze_password(password):
     width = 58
 
     print("\n" + "=" * width)
     print("PASSGUARD".center(width))
     print("PASSWORD SECURITY ANALYSIS".center(width))
     print("=" * width)
-
-    password = getpass.getpass("\nEnter your password: ")
-
-    if not password:
-        print("\nNo password entered. Analysis cancelled.")
-        return
+    print("\nType 'exit' to quit or enter another password.")
 
     original_score = calculate_score(password)
     final_score = calculate_final_score(password)
@@ -486,6 +481,28 @@ def main():
     print("PASSGUARD | PASSWORD SECURITY TOOL".center(width))
     print("Analysis completed successfully.".center(width))
     print("=" * width)
+
+
+def main():
+    width = 58
+
+    print("\n" + "=" * width)
+    print("PASSGUARD SESSION".center(width))
+    print("PASSWORD SECURITY ANALYSIS".center(width))
+    print("=" * width)
+
+    while True:
+        password = getpass.getpass("\nEnter your password: ")
+
+        if password.lower() == "exit":
+            print("\nThank you for using PassGuard!")
+            break
+
+        if not password:
+            print("\nNo password entered. Please try again.")
+            continue
+
+        analyze_password(password)
 
 
 if __name__ == "__main__":

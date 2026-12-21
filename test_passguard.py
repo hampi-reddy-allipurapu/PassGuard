@@ -263,3 +263,53 @@ def test_invalid_breach_response_not_cached(monkeypatch):
     assert second["status"] == "error"
     assert len(calls) == 2
     assert passguard.get_cached_response(prefix) is None
+
+def test_session_exits_on_exit(monkeypatch, capsys):
+    inputs = iter(["exit"])
+
+    monkeypatch.setattr(
+        passguard.getpass,
+        "getpass",
+        lambda prompt: next(inputs)
+    )
+
+    passguard.main()
+
+    output = capsys.readouterr().out
+    assert "Thank you for using PassGuard!" in output
+
+
+def test_session_analyzes_multiple_passwords(monkeypatch):
+    inputs = iter(["FirstTest123!", "SecondTest456!", "exit"])
+    analyzed = []
+
+    monkeypatch.setattr(
+        passguard.getpass,
+        "getpass",
+        lambda prompt: next(inputs)
+    )
+
+    monkeypatch.setattr(
+        passguard,
+        "analyze_password",
+        lambda password: analyzed.append(password)
+    )
+
+    passguard.main()
+
+    assert analyzed == ["FirstTest123!", "SecondTest456!"]
+
+
+def test_session_handles_empty_password(monkeypatch, capsys):
+    inputs = iter(["", "exit"])
+
+    monkeypatch.setattr(
+        passguard.getpass,
+        "getpass",
+        lambda prompt: next(inputs)
+    )
+
+    passguard.main()
+
+    output = capsys.readouterr().out
+    assert "No password entered" in output
