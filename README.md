@@ -94,7 +94,7 @@ GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
 
 ## Demonstration Videos
 
-[Watch PassGuard Demo](https://youtu.be/YuUFg2lWPeo)
+[Watch PassGuard Demo](https://youtube.com/shorts/KMvcTWI3ERM?feature=share)
 
 ### Week 3 Demonstration – Password Breach Detection
 
