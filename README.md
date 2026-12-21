@@ -1,21 +1,51 @@
 # PassGuard – Password Security Analysis Tool
 
-PassGuard is a Python-based tool that evaluates password strength and identifies common security weaknesses.
+PassGuard is a Python-based password security analysis tool that evaluates password strength, identifies common security weaknesses, and checks whether a password appears in known data breaches using a privacy-preserving approach.
 
 ## Features
+
+### Password Strength Analysis
 - Password length and character diversity checks.
 - Entropy estimation.
 - Common-password detection.
-- Keyboard sequence, repeated-character and year-pattern detection.
+- Keyboard sequence, repeated-character, and year-pattern detection.
 - Password strength scoring with risk penalties.
-- Theoretical guessing-time estimation.
+- Theoretical password guessing-time estimation.
 - Security recommendations.
-- Automated testing using pytest.
+
+### Privacy-Preserving Breach Detection
+- Checks passwords against the Have I Been Pwned (HIBP) database.
+- Uses the k-anonymity model to protect password privacy.
+- Calculates a SHA-1 hash locally.
+- Sends only the first five characters of the hash to the HIBP API.
+- Compares the returned hash suffixes locally.
+- Handles network errors and request timeouts gracefully.
+
+**Privacy note:** The original password and complete hash are never sent to the HIBP API. SHA-1 is used only for the HIBP range-query protocol, not for password storage.
 
 ## Technologies
+
 - Python
 - Regular Expressions
+- Requests
+- hashlib
+- Have I Been Pwned API
 - pytest
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/hampi-reddy-allipurapu/PassGuard.git
+cd PassGuard
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
 
 ## Usage
 
@@ -29,14 +59,15 @@ python3 passguard.py
 pytest -v
 ```
 
-**Test Results:** 18 tests passed.
+**Test Results:** 22 tests passed.
+
+Tests include password analysis, breach detection, mocked API responses, timeout handling, and network-error handling.
 
 ## Disclaimer
 
-Guessing-time estimates are theoretical and depend on the assumed guessing rate. They do not guarantee real-world password security.
+Password strength and guessing-time estimates are theoretical and depend on assumptions about attacker capabilities and guessing rates. A password not found in the breach database is not guaranteed to be secure.
 
 ## Author
 
 Hampi Reddy Allipurapu
-
 GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard

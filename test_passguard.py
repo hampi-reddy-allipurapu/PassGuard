@@ -1,6 +1,6 @@
 import pytest
 import passguard
-
+import hashlib
 
 def test_short_password():
     assert passguard.check_length("abc123") == 0
@@ -93,3 +93,71 @@ def test_zero_guessing_speed():
 def test_negative_guessing_speed():
     with pytest.raises(ValueError):
         passguard.estimate_crack_time(50, -100)
+
+
+
+
+def test_breach_found(monkeypatch):
+    password = "password"
+    full_hash = hashlib.sha1(password.encode()).hexdigest().upper()
+    prefix = full_hash[:5]
+    suffix = full_hash[5:]
+
+    class FakeResponse:
+        text = f"{suffix}:42"
+
+        def raise_for_status(self):
+            pass
+
+    def fake_get(url, headers, timeout):
+        assert url.endswith(prefix)
+        assert headers == {"Add-Padding": "true"}
+        assert timeout == 5
+        return FakeResponse()
+
+    monkeypatch.setattr(passguard.requests, "get", fake_get)
+
+    result = passguard.check_breach(password)
+
+    assert result == {"status": "breached", "count": 42}
+
+
+def test_password_not_found(monkeypatch):
+    class FakeResponse:
+        text = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA:10"
+
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(
+        passguard.requests,
+        "get",
+        lambda *args, **kwargs: FakeResponse()
+    )
+
+    result = passguard.check_breach("unique-test-password")
+
+    assert result == {"status": "not_found", "count": 0}
+
+
+def test_breach_timeout(monkeypatch):
+    def fake_get(*args, **kwargs):
+        raise passguard.requests.exceptions.Timeout
+
+    monkeypatch.setattr(passguard.requests, "get", fake_get)
+
+    result = passguard.check_breach("password")
+
+    assert result["status"] == "error"
+    assert "timed out" in result["message"].lower()
+
+
+def test_breach_network_error(monkeypatch):
+    def fake_get(*args, **kwargs):
+        raise passguard.requests.exceptions.ConnectionError
+
+    monkeypatch.setattr(passguard.requests, "get", fake_get)
+
+    result = passguard.check_breach("password")
+
+    assert result["status"] == "error"

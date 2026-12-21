@@ -1,7 +1,8 @@
-
 import getpass
 import math
 import re
+import hashlib
+import requests
 from pathlib import Path
 
 
@@ -237,6 +238,51 @@ def estimate_crack_time(entropy, guesses_per_second):
         years = seconds / 31536000
         return f"{years:.2f} years"
 
+def check_breach(pw, timeout=5):
+    sha1_hash = hashlib.sha1(pw.encode("utf-8")).hexdigest().upper()
+
+    prefix = sha1_hash[:5]
+    suffix = sha1_hash[5:]
+    url = f"https://api.pwnedpasswords.com/range/{prefix}"
+
+    headers = {
+        "Add-Padding": "true"
+    }
+
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            timeout=timeout
+        )
+
+        response.raise_for_status()
+
+    except requests.exceptions.Timeout:
+        return {"status": "error", "message": "Request timed out."}
+
+    except requests.exceptions.RequestException:
+        return {"status": "error", "message": "Unable to connect to breach database."}
+    try:
+        for line in response.text.splitlines():
+            returned_suffix, count = line.strip().split(":")
+
+            if returned_suffix == suffix and int(count) > 0:
+                return {
+                    "status": "breached",
+                    "count": int(count)
+                }
+
+        return {
+            "status": "not_found",
+            "count": 0
+        }
+
+    except (ValueError, TypeError):
+        return {
+            "status": "error",
+            "message": "Invalid response from breach database."
+        }
 
 def main():
     width = 58
@@ -258,6 +304,8 @@ def main():
     strength = get_strength(final_score)
     patterns = detect_patterns(password)
     tips = get_tips(password)
+    breach_result = check_breach(password)
+
 
     guess_rate = 1_000_000
     guess_time = estimate_crack_time(entropy, guess_rate)
@@ -295,8 +343,19 @@ def main():
         print("[!] common.txt is missing. Common-password checking was skipped.")
 
     print("\n" + "-" * width)
-    print("RECOMMENDATIONS")
+    print("BREACH DATABASE CHECK")
     print("-" * width)
+
+    if breach_result["status"] == "breached":
+        print("[!] WARNING: Password found in known breaches.")
+        print(f"Breach occurrences: {breach_result['count']}")
+
+    elif breach_result["status"] == "not_found":
+        print("[+] No matching breach record found.")
+
+    else:
+        print("[!] Breach check unavailable.")
+        print(breach_result["message"])
 
     if tips:
         for tip in tips:
