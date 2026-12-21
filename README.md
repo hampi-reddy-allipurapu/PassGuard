@@ -110,7 +110,7 @@ This video demonstrates PassGuard's privacy-preserving password breach detection
 
 **Testing:** 28 automated tests passed.
 
-🎥 [Watch PassGuard Week 3 Demonstration](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
+🎥 [Watch PassGuard Week 3 Demonstration](https://youtube.com/shorts/KMvcTWI3ERM?si=gTu7EOEyK9FarvAW)
 
 **Technologies:** Python, hashlib, Requests, SQLite, pytest, HIBP API.
 
