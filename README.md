@@ -98,7 +98,21 @@ GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
 
 ### Week 3 Demonstration – Password Breach Detection
 
-[Watch PassGuard Week 3 Demo](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
+This video demonstrates PassGuard's privacy-preserving password breach detection using the Have I Been Pwned (HIBP) Range API and k-anonymity.
+
+**Features demonstrated:**
+- SHA-1 password hashing.
+- Sending only the first five characters of the hash to the HIBP API.
+- Local hash suffix comparison.
+- SQLite caching to reduce repeated API requests.
+- Graceful network-error and timeout handling.
+- Interactive password analysis session.
+
+**Testing:** 28 automated tests passed.
+
+🎥 [Watch PassGuard Week 3 Demonstration](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
+
+**Technologies:** Python, hashlib, Requests, SQLite, pytest, HIBP API.
 
 ## LinkedIn Updates
 
