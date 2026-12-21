@@ -81,3 +81,7 @@ GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
 [Original Internship Post](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_skillme-cybersecurityinternship-cybersecurity-ugcPost-7538637060685991937-GBja/)
 
 [PassGuard Week 2 Update-screenshots](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_passguard-week-2-update-skillme-cybersecurity-ugcPost-7538653295909924864-NkXs/)
+
+### Week 3 Demonstration – Password Breach Detection
+
+[Watch PassGuard Week 3 Demo](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
