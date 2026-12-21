@@ -3,10 +3,13 @@ import passguard
 import hashlib
 
 @pytest.fixture(autouse=True)
-def clear_hibp_cache():
-    passguard.HIBP_CACHE.clear()
+def isolated_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        passguard,
+        "CACHE_DB",
+        tmp_path / "test_hibp_cache.db"
+    )
     yield
-    passguard.HIBP_CACHE.clear()
 
 
 
@@ -128,7 +131,11 @@ def test_breach_found(monkeypatch):
 
     result = passguard.check_breach(password)
 
-    assert result == {"status": "breached", "count": 42}
+    assert result == {
+        "status": "breached",
+        "count": 42,
+        "cache":"MISS"
+    }
 
 
 def test_password_not_found(monkeypatch):
@@ -146,7 +153,7 @@ def test_password_not_found(monkeypatch):
 
     result = passguard.check_breach("unique-test-password")
 
-    assert result == {"status": "not_found", "count": 0}
+    assert result == {"status": "not_found", "count": 0, "cache": "MISS"}
 
 
 def test_breach_timeout(monkeypatch):
@@ -170,6 +177,7 @@ def test_breach_network_error(monkeypatch):
     result = passguard.check_breach("password")
 
     assert result["status"] == "error"
+
 def test_breach_cache_hit(monkeypatch):
     password = "cache-test-password"
 
@@ -194,10 +202,11 @@ def test_breach_cache_hit(monkeypatch):
     first = passguard.check_breach(password)
     second = passguard.check_breach(password)
 
-    assert first == {"status": "breached", "count": 7}
-    assert second == {"status": "breached", "count": 7}
+    assert first == {"status": "breached", "count": 7, "cache": "MISS"}
+    assert second == {"status": "breached", "count": 7, "cache": "HIT"}
     assert len(calls) == 1
-    assert prefix in passguard.HIBP_CACHE
+    assert passguard.get_cached_response(prefix) is not None
+
 def test_different_prefixes_make_separate_requests(monkeypatch):
     passwords = ["cache-prefix-one", "cache-prefix-two"]
 
@@ -224,8 +233,9 @@ def test_different_prefixes_make_separate_requests(monkeypatch):
     passguard.check_breach(passwords[1])
 
     assert len(calls) == 2
-    assert prefix_one in passguard.HIBP_CACHE
-    assert prefix_two in passguard.HIBP_CACHE
+    assert passguard.get_cached_response(prefix_one) is not None
+    assert passguard.get_cached_response(prefix_two) is not None
+
 def test_invalid_breach_response_not_cached(monkeypatch):
     password = "invalid-cache-test"
 
@@ -252,4 +262,4 @@ def test_invalid_breach_response_not_cached(monkeypatch):
     assert first["status"] == "error"
     assert second["status"] == "error"
     assert len(calls) == 2
-    assert prefix not in passguard.HIBP_CACHE
+    assert passguard.get_cached_response(prefix) is None

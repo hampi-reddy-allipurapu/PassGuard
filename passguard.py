@@ -3,9 +3,64 @@ import math
 import re
 import hashlib
 import requests
+import sqlite3
+import time
 from pathlib import Path
 
-HIBP_CACHE = {}
+CACHE_DB = Path(__file__).resolve().parent / "hibp_cache.db"
+
+CACHE_TTL = 24 * 60 * 60
+
+
+def init_cache_db():
+    with sqlite3.connect(CACHE_DB) as connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS hibp_cache (
+                prefix TEXT PRIMARY KEY,
+                response_text TEXT NOT NULL,
+                cached_at REAL NOT NULL
+            )
+        """)
+
+
+def get_cached_response(prefix):
+    init_cache_db()
+
+    with sqlite3.connect(CACHE_DB) as connection:
+        row = connection.execute(
+            "SELECT response_text, cached_at FROM hibp_cache WHERE prefix = ?",
+            (prefix,)
+        ).fetchone()
+
+    if row is None:
+        return None
+
+    response_text, cached_at = row
+
+    if time.time() - cached_at > CACHE_TTL:
+        with sqlite3.connect(CACHE_DB) as connection:
+            connection.execute(
+                "DELETE FROM hibp_cache WHERE prefix = ?",
+                (prefix,)
+            )
+        return None
+
+    return response_text
+
+
+def store_cached_response(prefix, response_text):
+    init_cache_db()
+
+    with sqlite3.connect(CACHE_DB) as connection:
+        connection.execute(
+            """
+            INSERT OR REPLACE INTO hibp_cache
+            (prefix, response_text, cached_at)
+            VALUES (?, ?, ?)
+            """,
+            (prefix, response_text, time.time())
+        )
+
 
 def check_length(pw):
     if len(pw) < 8:
@@ -245,11 +300,12 @@ def check_breach(pw, timeout=5):
     prefix = sha1_hash[:5]
     suffix = sha1_hash[5:]
 
-
-    if prefix in HIBP_CACHE:
-        response_text = HIBP_CACHE[prefix]
-
+    response_text = get_cached_response(prefix)
+    if response_text is not None:
+        cache_status = "HIT"
     else:
+        cache_status = "MISS"
+
         url = f"https://api.pwnedpasswords.com/range/{prefix}"
 
         headers = {
@@ -308,20 +364,22 @@ def check_breach(pw, timeout=5):
         }
 
 
-    if prefix not in HIBP_CACHE:
-        HIBP_CACHE[prefix] = response_text
+    if cache_status == "MISS":
+        store_cached_response(prefix, response_text)
 
 
     for returned_suffix, count in entries:
         if returned_suffix == suffix and count > 0:
             return {
                 "status": "breached",
-                "count": count
+                "count": count,
+                "cache": cache_status
             }
 
     return {
         "status": "not_found",
-        "count": 0
+        "count": 0,
+        "cache": cache_status
     }
 
 def main():
@@ -385,6 +443,11 @@ def main():
     print("\n" + "-" * width)
     print("BREACH DATABASE CHECK")
     print("-" * width)
+
+    if breach_result["status"] != "error":
+        print(f"[CACHE {breach_result['cache']}]")
+
+
 
     if breach_result["status"] == "breached":
         print("[!] WARNING: Password found in known breaches.")
