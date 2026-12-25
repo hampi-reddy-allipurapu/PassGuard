@@ -1,5 +1,16 @@
 # PassGuard – Password Security Analysis & Secure Passphrase Generator
 
+## 🌐 Live Demo
+
+**PassGuard is deployed and available online!**
+
+🔗 **Live Application:** https://passguard-cznu.onrender.com/
+
+💻 **GitHub Repository:** https://github.com/hampi-reddy-allipurapu/PassGuard
+
+Explore the password strength analyser, breach detection feature and secure passphrase generator through the live web application.
+
+
 PassGuard is a Python-based cybersecurity project that evaluates password strength, identifies security weaknesses, checks passwords against known data breaches using a privacy-preserving approach, and generates secure Diceware passphrases.
 
 The project combines password security analysis, privacy-preserving breach detection, secure random passphrase generation, and an interactive Flask web interface.
