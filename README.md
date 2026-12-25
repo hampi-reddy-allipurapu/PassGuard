@@ -199,17 +199,40 @@ The test suite covers:
 - Passphrases are generated using Python's cryptographically secure `secrets` module.
 - Password strength and cracking-time estimates are theoretical and depend on assumptions about attacker capabilities and guessing rates.
 
+
 ## Demonstration Videos
 
-[PassGuard Demonstration](https://youtu.be/YuUFg2lWPeo)
+### PassGuard Demonstration
 
-[Week 3 – Password Breach Detection](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
+[Watch PassGuard Demo – Original](https://youtu.be/YuUFg2lWPeo)
+
+[Watch PassGuard Demo – Updated](https://youtube.com/shorts/KMvcTWI3ERM?feature=share)
+
+### Week 3 – Password Breach Detection
+
+[Watch PassGuard Week 3 Demonstration](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
+
+This demonstration covers privacy-preserving password breach detection using the Have I Been Pwned (HIBP) Range API and k-anonymity.
+
+**Features demonstrated:**
+- SHA-1 password hashing.
+- Sending only the first five characters of the hash to the HIBP API.
+- Local hash suffix comparison.
+- SQLite caching to reduce repeated API requests.
+- Graceful network-error and timeout handling.
+- Interactive password analysis session.
+
+**Week 3 testing:** 28 automated tests passed.
+
+**Technologies:** Python, hashlib, Requests, SQLite, pytest, HIBP API.
 
 ## Author
 
 **Hampi Reddy Allipurapu**
 
 GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
+
+
 
 ## LinkedIn Updates
 
