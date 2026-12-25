@@ -1,45 +1,99 @@
-# PassGuard – Password Security Analysis Tool
+# PassGuard – Password Security Analysis & Secure Passphrase Generator
 
-PassGuard is a Python-based password security analysis tool that evaluates password strength, identifies common security weaknesses, and checks whether a password appears in known data breaches using a privacy-preserving approach.
+PassGuard is a Python-based cybersecurity project that evaluates password strength, identifies security weaknesses, checks passwords against known data breaches using a privacy-preserving approach, and generates secure Diceware passphrases.
+
+The project combines password security analysis, privacy-preserving breach detection, secure random passphrase generation, and an interactive Flask web interface.
 
 ## Features
 
-### Password Strength Analysis
+### 1. Password Strength Analysis
 - Password length and character diversity checks.
 - Entropy estimation.
 - Common-password detection.
-- Keyboard sequence, repeated-character, and year-pattern detection.
-- Password strength scoring with risk penalties.
+- Keyboard sequence detection.
+- Repeated-character detection.
+- Year-pattern detection.
+- Password strength scoring and risk penalties.
 - Theoretical password guessing-time estimation.
 - Security recommendations.
 
-### Privacy-Preserving Breach Detection
+### 2. Privacy-Preserving Breach Detection
 - Checks passwords against the Have I Been Pwned (HIBP) database.
-- Uses the k-anonymity model to protect password privacy.
-- Calculates a SHA-1 hash locally.
-- Sends only the first five characters of the hash to the HIBP API.
-- Compares the returned hash suffixes locally.
-- Handles network errors and request timeouts gracefully.
-- Caches validated HIBP prefix responses locally using SQLite to reduce repeated API requests.
-- Uses the five-character hash prefix as the cache key; passwords and complete hashes are not stored in the cache.
+- Uses the k-anonymity model.
+- Calculates SHA-1 hashes locally.
+- Sends only the first five characters of the hash to HIBP.
+- Compares returned hash suffixes locally.
+- Handles network errors and timeouts.
+- Uses SQLite caching to reduce repeated API requests.
+- Does not store original passwords or complete password hashes in the cache.
 
-**Privacy note:** The original password and complete hash are never sent to the HIBP API. SHA-1 is used only for the HIBP range-query protocol, not for password storage.
+**Privacy note:** SHA-1 is used only for the HIBP range-query protocol, not for password storage.
 
-### Interactive Session Mode
-- Analyze multiple passwords in one session without restarting the program.
+### 3. Secure Passphrase Generator – Week 4
+- Generates random passphrases using Python's `secrets` module.
+- Uses the EFF Diceware wordlist.
+- Supports 4–8 randomly selected words.
+- Supports custom word separators.
+- Calculates word-based entropy.
+- Analyses generated passphrase strength.
+- Checks generated passphrases against the breach database.
+
+### 4. Interactive Flask Web Interface
+- Password analysis dashboard.
+- Live password strength indicator.
+- Security score and entropy display.
+- Risk indicators and breach-check results.
+- Security recommendations.
+- Passphrase generation interface.
+- Generated passphrase analysis.
+
+### 5. Interactive CLI Session
+- Analyse multiple passwords in one session.
 - Secure password input using `getpass`.
-- Type `exit` to quit the session.
-- Handles empty password input gracefully.
+- Type `exit` to quit.
+- Handles empty input gracefully.
 
-## Technologies
+## Technologies Used
 
 - Python
+- Flask
+- HTML
+- CSS
+- JavaScript
 - Regular Expressions
 - Requests
 - hashlib
 - SQLite
+- Python `secrets` module
 - Have I Been Pwned API
+- EFF Diceware wordlist
 - pytest
+
+## Project Structure
+
+```text
+PassGuard/
+├── app.py
+├── passguard.py
+├── passphrase_generator.py
+├── wordlist.txt
+├── common.txt
+├── requirements.txt
+├── requirements-dev.txt
+├── pytest.ini
+├── test_passguard.py
+├── test_passphrase_analysis.py
+├── test_passphrase_generator.py
+├── templates/
+│   └── index.html
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── app.js
+├── Screenshots/
+└── README.md
+```
 
 ## Installation
 
@@ -50,58 +104,119 @@ git clone https://github.com/hampi-reddy-allipurapu/PassGuard.git
 cd PassGuard
 ```
 
-Install dependencies:
+Create a virtual environment:
+
+```bash
+python3 -m venv venv
+```
+
+Activate it:
+
+```bash
+source venv/bin/activate
+```
+
+Install application dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Usage
-
-Run PassGuard:
+For development and testing:
 
 ```bash
-python3 passguard.py
+pip install -r requirements-dev.txt
 ```
 
-Enter a password when prompted. After each analysis, you can enter another password or type `exit` to quit.
+## Running PassGuard
 
-## Run Tests
+### Web Application
+
+Start the Flask application:
+
+```bash
+python app.py
+```
+
+Open the application in your browser:
+
+```text
+http://127.0.0.1:5000
+```
+
+### Command-Line Interface
+
+Run:
+
+```bash
+python passguard.py
+```
+
+Enter a password when prompted.
+
+## API Endpoints
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/` | GET | Web dashboard |
+| `/api/health` | GET | Application health check |
+| `/api/analyze` | POST | Password analysis |
+| `/api/generate` | POST | Passphrase generation |
+
+## Run Automated Tests
+
+Run:
 
 ```bash
 pytest -v
 ```
 
-**Test Results: 28 tests passed.**
+### Latest Test Results
 
-Tests include:
-- Password analysis and strength evaluation.
-- Breach detection with mocked API responses.
-- Timeout and network-error handling.
-- Cache reuse and separate prefix caching.
-- Invalid API response handling.
-- Interactive session exit, multiple-password analysis, and empty input handling.
+**47 tests passed.**
 
-## Disclaimer
+The test suite covers:
 
-Password strength and guessing-time estimates are theoretical and depend on assumptions about attacker capabilities and guessing rates. A password not found in the breach database is not guaranteed to be secure.
+- Password strength analysis.
+- Entropy calculation.
+- Pattern detection.
+- Password breach detection.
+- Network errors and timeout handling.
+- SQLite caching.
+- Interactive session behaviour.
+- Passphrase generation.
+- Word-count validation.
+- Separator validation.
+- Wordlist integrity.
+- Secure random selection.
+- Passphrase strength analysis.
 
-## Author
+## Security Considerations
 
-Hampi Reddy Allipurapu
-
-GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
+- Passwords are analysed locally by the application.
+- HIBP checks use the k-anonymity range-query approach.
+- SQLite caching stores hash prefixes and breach-response data, not original passwords or complete hashes.
+- Passphrases are generated using Python's cryptographically secure `secrets` module.
+- Password strength and cracking-time estimates are theoretical and depend on assumptions about attacker capabilities and guessing rates.
 
 ## Demonstration Videos
 
-[Watch PassGuard Demo](https://youtu.be/YuUFg2lWPeo)
+[PassGuard Demonstration](https://youtu.be/YuUFg2lWPeo)
 
-### Week 3 Demonstration – Password Breach Detection
+[Week 3 – Password Breach Detection](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
 
-[Watch PassGuard Week 3 Demo](https://youtube.com/shorts/AfH1N6nFJAg?feature=share)
+## Author
+
+**Hampi Reddy Allipurapu**
+
+GitHub: https://github.com/hampi-reddy-allipurapu/PassGuard
 
 ## LinkedIn Updates
 
-[Original Internship Post](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_skillme-cybersecurityinternship-cybersecurity-ugcPost-7538637060685991937-GBja/)
+[Original Cybersecurity Internship Post](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_skillme-cybersecurityinternship-cybersecurity-ugcPost-7538637060685991937-GBja/)
 
-[PassGuard Week 2 Update – Screenshots](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_passguard-week-2-update-skillme-cybersecurity-ugcPost-7538653295909924864-NkXs/)
+[PassGuard Week 2 Update](https://www.linkedin.com/posts/hampi-reddy-allipurapu-765580395_passguard-week-2-update-skillme-cybersecurity-ugcPost-7538653295909924864-NkXs/)
+
+## Disclaimer
+
+Password strength scores and guessing-time estimates are theoretical. A password not found in the checked breach data is not guaranteed to be secure. Always use unique passwords and protect generated passphrases.

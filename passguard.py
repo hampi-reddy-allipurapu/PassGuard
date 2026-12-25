@@ -382,6 +382,134 @@ def check_breach(pw, timeout=5):
         "cache": cache_status
     }
 
+
+
+
+def is_eff_passphrase(password):
+    """
+    Identify a 4–8 word passphrase made entirely
+    from the EFF Diceware wordlist.
+    """
+    words = re.split(r"[^a-zA-Z]+", password.lower())
+
+    if not 4 <= len(words) <= 8:
+        return False
+
+    try:
+        from passphrase_generator import load_wordlist
+        wordlist = set(load_wordlist())
+        return all(word in wordlist for word in words)
+    except (FileNotFoundError, ValueError):
+        return False
+
+
+def analyze_passphrase_data(passphrase, entropy=None):
+    """
+    Analyze a passphrase using word-based entropy,
+    rather than traditional character variety.
+    """
+    words = re.split(r"[^a-zA-Z]+", passphrase.lower())
+    word_count = len(words)
+
+    if entropy is None:
+        entropy = round(word_count * math.log2(7776), 2)
+
+    # Map entropy to the existing 0–6 dashboard score.
+    if entropy < 40:
+        score = 2
+    elif entropy < 60:
+        score = 4
+    else:
+        score = 6
+
+    strength = get_strength(score)
+
+    # Do not penalize ordinary dictionary words:
+    # they are expected in a Diceware passphrase.
+    patterns = []
+
+    if check_repeated(passphrase):
+        patterns.append("Repeated characters")
+
+    if check_year(passphrase):
+        patterns.append("Year pattern")
+
+    tips = []
+
+    if entropy < 60:
+        tips.append("Consider using more randomly selected words.")
+
+    if patterns:
+        tips.append("Review detected repetition or year patterns.")
+
+    if not patterns and entropy >= 60:
+        tips.append("Your passphrase has strong theoretical entropy.")
+
+    breach_result = check_breach(passphrase)
+
+    guess_rate = 1_000_000
+    guess_time = estimate_crack_time(entropy, guess_rate)
+
+    return {
+        "analysis_type": "passphrase",
+        "length": len(passphrase),
+        "word_count": word_count,
+        "original_score": score,
+        "final_score": score,
+        "strength": strength,
+        "entropy": entropy,
+        "patterns": patterns,
+        "tips": tips,
+        "breach_result": breach_result,
+        "guess_time": guess_time,
+        "guess_rate": guess_rate
+    }
+
+
+def analyze_password_data(password, entropy_override=None):
+    """
+    Analyze traditional passwords or recognize EFF
+    Diceware passphrases automatically.
+    """
+
+    if is_eff_passphrase(password):
+        return analyze_passphrase_data(
+            password,
+            entropy=entropy_override
+        )
+
+    original_score = calculate_score(password)
+    final_score = calculate_final_score(password)
+
+    if entropy_override is None:
+        entropy = calculate_entropy(password)
+    else:
+        entropy = entropy_override
+
+    strength = get_strength(final_score)
+    patterns = detect_patterns(password)
+    tips = get_tips(password)
+    breach_result = check_breach(password)
+
+    guess_rate = 1_000_000
+    guess_time = estimate_crack_time(entropy, guess_rate)
+
+    return {
+        "analysis_type": "password",
+        "length": len(password),
+        "original_score": original_score,
+        "final_score": final_score,
+        "strength": strength,
+        "entropy": entropy,
+        "patterns": patterns,
+        "tips": tips,
+        "breach_result": breach_result,
+        "guess_time": guess_time,
+        "guess_rate": guess_rate
+    }
+
+
+
 def analyze_password(password):
     width = 58
 
